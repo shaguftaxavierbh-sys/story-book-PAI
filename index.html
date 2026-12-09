@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Langkah Menuju Pulang - Buku Cerita Digital Interaktif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              800: '#102a4c',
+              900: '#091b33',
+              950: '#051020'
+            },
+            emerald: {
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46'
+            },
+            gold: {
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706'
+            },
+            parchment: '#fdfbf7'
+          },
+          fontFamily: {
+            display: ['"Cinzel"', 'serif'],
+            serif: ['"Lora"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Latar belakang geometris Islami lembut */
+    .bg-islamic-sky {
+      background: radial-gradient(circle at 50% 20%, #1e4976 0%, #091b33 65%, #040d1a 100%);
+    }
+    .gold-frame {
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 0 6px #091b33, 0 0 0 8px #d97706, 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+    }
+    .page-paper {
+      background-color: #fdfbf7;
+      background-image: radial-gradient(rgba(217, 119, 6, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    @keyframes sunRise {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+    .animate-sun {
+      animation: sunRise 5s ease-in-out infinite;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-enter {
+      animation: fadeSlide 0.45s ease-out forwards;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; }
+    }
+  </style>
+</head>
+<body class="bg-islamic-sky text-slate-800 font-sans min-h-screen flex flex-col justify-between selection:bg-gold-400 selection:text-navy-950">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="no-print bg-navy-950/90 backdrop-blur-md border-b border-gold-500/40 text-white sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">📖</span>
+        <div>
+          <h1 class="font-display text-sm sm:text-base font-bold text-gold-400 tracking-wide">LANGKAH MENUJU PULANG</h1>
+          <p class="text-[11px] text-sky-200">Buku Cerita Digital • Hasan Al As'Ari, S.Sos.I.</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Suara Narasi & Navigasi Cepat -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="goToPage(0)" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-emerald-700 text-xs font-bold border border-white/15 transition">
+          📕 Sampul
+        </button>
+        <button onclick="goToPage(1)" class="px-3 py-1.5 rounded-xl bg-navy-800 hover:bg-emerald-700 text-xs font-bold border border-white/15 transition">
+          📑 Daftar Bab
+        </button>
+        <button onclick="toggleNarration()" id="btnAudio" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+          <span id="audioIcon">🔊</span> <span id="audioLabel">Bacakan Halaman</span>
+        </button>
+        <button onclick="window.print()" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition">
+          🖨️ Cetak
+        </button>
+      </div>
+    </div>
+    <!-- Progress Bar Bacaan -->
+    <div class="w-full bg-navy-900 h-1">
+      <div id="readProgress" class="bg-gradient-to-r from-emerald-400 via-gold-400 to-emerald-500 h-1 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- MAIN E-BOOK VIEWPORT -->
+  <main id="bookViewport" class="flex-grow flex items-center justify-center p-4 sm:p-8">
+    <!-- Halaman dirender dinamis di sini -->
+  </main>
+
+  <!-- BOTTOM PAGE CONTROLS -->
+  <footer class="no-print bg-navy-950/90 border-t border-gold-500/30 text-white py-3 px-4">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-4">
+      <button onclick="prevPage()" id="btnPrev" class="px-4 sm:px-6 py-2.5 rounded-2xl bg-navy-800 hover:bg-emerald-700 disabled:opacity-35 disabled:pointer-events-none text-xs sm:text-sm font-bold border border-gold-400/30 transition flex items-center gap-2">
+        <span>⬅️</span> <span>Sebelumnya</span>
+      </button>
+
+      <div class="text-center">
+        <span id="pageIndicator" class="text-xs sm:text-sm font-extrabold text-gold-400">Sampul Buku</span>
+      </div>
+
+      <button onclick="nextPage()" id="btnNext" class="px-4 sm:px-6 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 disabled:opacity-35 disabled:pointer-events-none text-white text-xs sm:text-sm font-extrabold shadow-lg transition flex items-center gap-2">
+        <span>Selanjutnya</span> <span>➡️</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================================
+       DATA HALAMAN BUKU CERITA DIGITAL
+       ========================================================================= */
+    const BOOK_PAGES = [
+      {
+        type: 'cover',
+        title: 'LANGKAH MENUJU PULANG',
+        subtitle: 'Sebuah Perjalanan Menemukan Makna Kehidupan',
+        author: "Hasan Al As'Ari, S.Sos.I.",
+        school: 'SMP Satap 3 Kalianda',
+        narration: "Langkah Menuju Pulang. Sebuah Perjalanan Menemukan Makna Kehidupan. Karya Hasan Al As'Ari, Sarjana Sosial Islam, SMP Satap 3 Kalianda. Tekan tombol Mulai Membaca untuk membuka lembaran kisah."
+      },
+      {
+        type: 'toc',
+        title: 'Daftar Isi & Pengantar Penulis',
+        intro: 'Setiap langkah kaki yang diayunkan dengan niat tulus menuju kebaikan adalah perjalanan pulang menuju ridha Allah Swt. Buku cerita digital ini mengisahkan dua saudara—Rayyan dan Zaki—dalam memaknai iman, persaudaraan, dan ibadah dalam kehidupan sehari-hari.',
+        chapters: [
+          { page: 2, bab: 'Bab 1', judul: 'Cahaya Fajar di Jalan Kampung', nilai: 'Disiplin Salat Subuh & Syukur' },
+          { page: 3, bab: 'Bab 2', judul: 'Langkah Kecil Penuh Amanah', nilai: 'Kejujuran & Iman kepada Malaikat' },
+          { page: 4, bab: 'Bab 3', judul: 'Sebungkus Bekal di Simpang Desa', nilai: 'Kepedulian Sosial & Sedekah' },
+          { page: 5, bab: 'Bab 4', judul: 'Pelajaran di Bawah Langit Senja', nilai: 'Sabar, Ikhtiar, & Tawakal (Qada-Qadar)' },
+          { page: 6, bab: 'Penutup', judul: 'Refleksi & Pesan Hikmah', nilai: 'Intisari Perjalanan Hidup' }
+        ],
+        narration: "Daftar Isi dan Pengantar Penulis. Setiap langkah kaki yang diayunkan dengan niat tulus menuju kebaikan adalah perjalanan pulang menuju ridha Allah Subhanahu wa Ta'ala."
+      },
+      {
+        type: 'story',
+        bab: 'BAB 1',
+        title: 'Cahaya Fajar di Jalan Kampung',
+        scene: 'sunrise_walk',
+        paragraphs: [
+          "Embun pagi masih menggantung di ujung dedaunan hijau ketika azan Subuh berkumandang merdu dari menara masjid kampung. Langit timur perlahan memancarkan semburat cahaya keemasan yang hangat, mengusir sisa gelap malam.",
+          "Rayyan, siswa kelas VII SMP yang mengenakan peci putih dan sarung hijau kotak-kotak, menggenggam erat tangan adiknya, Zaki, yang memakai peci hitam dan sarung biru. Keduanya melangkah berdampingan menyusuri jalan setapak berbatu menuju masjid.",
+          "\"Kak, kenapa kita harus bangun paling pagi saat udara masih sedingin ini?\" tanya Zaki sambil tersenyum menatap cahaya matahari yang mulai menyapa puncak bukit.",
+          "\"Karena langkah pagi menuju masjid adalah tanda syukur kita kepada Allah, Ki. Seperti cahaya matahari yang selalu setia menerangi bumi, salat Subuh menjaga hati kita tetap terang sepanjang hari,\" jawab Rayyan lembut."
+        ],
+        hikmah: "Salat di awal waktu melatih kedisiplinan, menghadirkan ketenangan jiwa, dan menjadi cahaya penerang dalam setiap langkah kehidupan.",
+        narration: "Bab 1. Cahaya Fajar di Jalan Kampung. Embun pagi masih menggantung di ujung dedaunan hijau ketika azan Subuh berkumandang merdu dari menara masjid kampung. Rayyan menggenggam erat tangan adiknya, Zaki, melangkah berdampingan menyusuri jalan setapak berbatu menuju masjid."
+      },
+      {
+        type: 'story',
+        bab: 'BAB 2',
+        title: 'Langkah Kecil Penuh Amanah',
+        scene: 'village_path',
+        paragraphs: [
+          "Sepulang dari masjid dan bersiap berangkat ke SMP Satap 3 Kalianda, Rayyan dan Zaki melewati jembatan kecil di tepi kebun. Di dekat bangku kayu, Zaki melihat sebuah dompet kulit cokelat tergeletak di atas batu.",
+          "\"Kak Rayyan, lihat! Ada dompet terjatuh. Tidak ada siapa-siapa di sekitar sini,\" seru Zaki terkejut.",
+          "Rayyan mengambil dompet itu dengan hati-hati tanpa membuka isinya secara sembarangan, lalu memeriksa kartu identitas di bagian depan. \"Ini milik Pak Hasan, tetangga kita yang tadi pulang dari kebun. Ayo kita antarkan langsung ke rumahnya sebelum berangkat sekolah.\"",
+          "\"Meskipun tidak ada orang yang melihat, Allah Maha Melihat dan malaikat Raqib selalu mencatat kebaikan kita,\" tambah Rayyan. Pak Hasan pun menyambut keduanya dengan haru dan mendoakan agar mereka tumbuh menjadi anak yang saleh."
+        ],
+        hikmah: "Keimanan kepada Allah Swt. dan malaikat-Nya menumbuhkan sikap jujur serta amanah, meski tidak ada satu pun manusia yang mengawasi.",
+        narration: "Bab 2. Langkah Kecil Penuh Amanah. Di dekat bangku kayu tepi kebun, Zaki menemukan sebuah dompet terjatuh. Rayyan mengajak adiknya segera mengembalikan dompet itu kepada pemiliknya karena yakin Allah Maha Melihat dan malaikat selalu mencatat setiap amal."
+      },
+      {
+        type: 'story',
+        bab: 'BAB 3',
+        title: 'Sebungkus Bekal di Simpang Desa',
+        scene: 'sharing_lantern',
+        paragraphs: [
+          "Siang itu matahari bersinar terik saat kedua bersaudara tersebut berjalan pulang dari sekolah. Di bawah pohon rindang dekat simpang jalan kampung, duduk seorang kakek penjual kayu bakar yang tampak kelelahan.",
+          "Zaki merogoh tas selempangnya, mengeluarkan roti dan sebotol air minum yang disiapkan ibu untuk bekal istirahatnya. \"Kak, bolehkah Zaki memberikan bekal ini untuk Kakek itu? Kakek terlihat sangat haus.\"",
+          "Rayyan mengangguk bangga dan ikut menyisihkan sebagian uang sakunya. Dengan wajah penuh senyum tulus, mereka menghampiri sang kakek dan menyerahkan bekal tersebut dengan sopan.",
+          "\"Terima kasih banyak, Nak. Semoga Allah membalas kebaikan kalian dengan ilmu yang bermanfaat,\" ucap sang kakek dengan mata berkaca-kaca. Di dada Zaki dan Rayyan, tumbuh rasa bahagia yang jauh lebih indah daripada sekadar memiliki."
+        ],
+        hikmah: "Berbagi kepada sesama tidak pernah mengurangi rezeki, melainkan menyucikan hati dan mengundang keberkahan dari Allah Swt.",
+        narration: "Bab 3. Sebungkus Bekal di Simpang Desa. Sepulang sekolah, Zaki dan Rayyan melihat seorang kakek kelelahan di bawah pohon rindang. Dengan tulus mereka membagikan bekal makanan dan air minum, merasakan kebahagiaan sejati dari kepedulian sosial."
+      },
+      {
+        type: 'story',
+        bab: 'BAB 4',
+        title: 'Pelajaran di Bawah Langit Senja',
+        scene: 'mosque_sunset',
+        paragraphs: [
+          "Sore hari menjelang Magrib, Rayyan tampak murung di beranda rumah kampung mereka. Nilai lomba pidato PAI tingkat kabupaten yang baru diumumkan menempatkannya di peringkat keempat, selisih satu angka dari juara tiga.",
+          "Zaki duduk di samping kakaknya dan berkata, \"Kakak sudah berlatih setiap malam dan berdoa. Bukankah guru kita mengajarkan bahwa tugas manusia adalah berikhtiar sebaik mungkin, sedangkan hasilnya adalah ketetapan terbaik dari Allah?\"",
+          "Rayyan terdiam sejenak, lalu tersenyum lega. Kata-kata adiknya menyadarkannya tentang makna iman kepada qada dan qadar. Kegagalan hari ini bukanlah akhir perjalanan, melainkan tangga untuk belajar lebih giat lagi.",
+          "Keduanya pun kembali bangkit, mengambil air wudu, dan melangkah bersama menuju masjid saat cahaya senja keemasan menyelimuti kampung."
+        ],
+        hikmah: "Iman kepada qada dan qadar mengajarkan keseimbangan antara usaha maksimal (ikhtiar), doa, rasa syukur, dan tawakal.",
+        narration: "Bab 4. Pelajaran di Bawah Langit Senja. Saat Rayyan bersedih karena belum meraih juara lomba pidato, Zaki mengingatkan tentang makna ikhtiar dan tawakal dalam iman kepada qada dan qadar. Keduanya kembali tersenyum dan melangkah bersama menuju masjid."
+      },
+      {
+        type: 'reflection',
+        title: 'Refleksi & Pesan Hikmah',
+        quote: '“Hidup adalah perjalanan panjang menuju pulang ke hadirat Allah Swt. Bekal terbaik di sepanjang jalan bukanlah harta yang menumpuk, melainkan iman yang kokoh, ibadah yang terjaga, dan kasih sayang kepada sesama.”',
+        points: [
+          'Menjaga salat lima waktu sebagai cahaya dan tiang kehidupan.',
+          'Menjadikan kejujuran dan amanah sebagai identitas seorang pelajar muslim.',
+          'Menumbuhkan empati dan kepedulian sosial di lingkungan keluarga maupun sekolah.',
+          'Menerima setiap ketetapan Allah dengan ikhtiar sungguh-sungguh dan hati yang tawakal.'
+        ],
+        narration: "Refleksi dan Pesan Hikmah. Hidup adalah perjalanan panjang menuju pulang ke hadirat Allah Subhanahu wa Ta'ala. Bekal terbaik di sepanjang jalan adalah iman yang kokoh, ibadah yang terjaga, dan kasih sayang kepada sesama."
+      }
+    ];
+
+    let currentPage = 0;
+    let isSpeaking = false;
+
+    /* =========================================================================
+       ILUSTRASI VEKTOR SINEMATIK (3D-STYLE STORYBOOK SVG)
+       ========================================================================= */
+    function getStorySceneSVG(sceneType) {
+      if (sceneType === 'cover') {
+        return `
+          <svg viewBox="0 0 400 320" class="w-full max-w-md mx-auto rounded-2xl shadow-2xl border-2 border-gold-400/70">
+            <defs>
+              <linearGradient id="skyDawn" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e40af"/>
+                <stop offset="55%" stop-color="#60a5fa"/>
+                <stop offset="100%" stop-color="#fde68a"/>
+              </linearGradient>
+              <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="40%" stop-color="#fcd34d"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hillGreen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10b981"/>
+                <stop offset="100%" stop-color="#064e3b"/>
+              </linearGradient>
+              <linearGradient id="pathStone" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#475569"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Langit Fajar -->
+            <rect width="400" height="320" fill="url(#skyDawn)"/>
+            <!-- Cahaya Matahari Terbit -->
+            <circle cx="265" cy="135" r="75" fill="url(#sunGlow)" class="animate-sun"/>
+            <circle cx="265" cy="135" r="22" fill="#fffbeb"/>
+
+            <!-- Perbukitan Hijau -->
+            <path d="M0 175 Q90 130 190 165 T400 155 V320 H0 Z" fill="#059669" opacity="0.75"/>
+            <path d="M0 195 Q130 165 250 190 T400 180 V320 H0 Z" fill="url(#hillGreen)"/>
+
+            <!-- Masjid di Kejauhan -->
+            <g transform="translate(105, 92)">
+              <rect x="22" y="42" width="66" height="36" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+              <path d="M30 42 C30 18, 55 10, 55 10 C55 10, 80 18, 80 42 Z" fill="#047857"/>
+              <circle cx="55" cy="7" r="3" fill="#fbbf24"/>
+              <rect x="92" y="18" width="10" height="60" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+              <polygon points="90,18 97,6 104,18" fill="#fbbf24"/>
+              <path d="M48 78 V58 Q55 48 62 58 V78 Z" fill="#0f294a"/>
+            </g>
+
+            <!-- Rumah Kampung Kanan -->
+            <g transform="translate(305, 148)">
+              <rect x="8" y="22" width="54" height="34" fill="#92400e"/>
+              <polygon points="2,22 35,4 68,22" fill="#78350f"/>
+              <rect x="20" y="32" width="12" height="12" fill="#fde68a"/>
+            </g>
+
+            <!-- Jalan Setapak Kampung -->
+            <path d="M165 182 Q155 235 115 320 H285 Q235 235 185 182 Z" fill="url(#pathStone)"/>
+            <path d="M175 182 Q180 245 200 320" stroke="#fde68a" stroke-width="2" stroke-dasharray="6 6" opacity="0.6" fill="none"/>
+
+            <!-- Lentera Jalan Kiri -->
+            <g transform="translate(58, 155)">
+              <rect x="8" y="25" width="4" height="95" fill="#1e293b"/>
+              <polygon points="3,12 17,12 20,26 0,26" fill="#fbbf24"/>
+              <circle cx="10" cy="19" r="14" fill="#fbbf24" opacity="0.35"/>
+            </g>
+
+            <!-- Pepohonan Hijau Rindang -->
+            <circle cx="35" cy="120" r="42" fill="#065f46"/>
+            <circle cx="62" cy="135" r="30" fill="#10b981"/>
+            <circle cx="368" cy="115" r="38" fill="#047857"/>
+
+            <!-- Dua Tokoh Anak Laki-Laki Bersaudara Berjalan Bergandengan -->
+            <!-- Kakak (Kiri - Baju Koko Biru & Sarung Hijau, Peci Putih) -->
+            <g transform="translate(138, 178)">
+              <!-- Badan & Baju Koko -->
+              <rect x="14" y="42" width="32" height="38" rx="8" fill="#1d4ed8"/>
+              <!-- Sarung Hijau -->
+              <rect x="15" y="76" width="30" height="32" rx="4" fill="#059669"/>
+              <line x1="15" y1="88" x2="45" y2="88" stroke="#fbbf24" stroke-width="1.5"/>
+              <!-- Kepala & Wajah Ramah -->
+              <circle cx="30" cy="25" r="16" fill="#fed7aa"/>
+              <!-- Peci Putih -->
+              <path d="M15 20 Q30 8 45 20 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <!-- Mata & Senyum -->
+              <circle cx="25" cy="24" r="2" fill="#1e293b"/>
+              <circle cx="35" cy="24" r="2" fill="#1e293b"/>
+              <path d="M25 31 Q30 35 35 31" stroke="#9a3412" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <!-- Tas Selempang -->
+              <line x1="18" y1="44" x2="42" y2="74" stroke="#78350f" stroke-width="3"/>
+            </g>
+
+            <!-- Adik (Kanan - Baju Koko Biru Muda & Sarung Biru, Peci Hitam) -->
+            <g transform="translate(198, 184)">
+              <!-- Badan & Baju Koko -->
+              <rect x="14" y="40" width="30" height="35" rx="8" fill="#38bdf8"/>
+              <!-- Sarung Biru Navy -->
+              <rect x="15" y="72" width="28" height="30" rx="4" fill="#1e3a8a"/>
+              <line x1="15" y1="84" x2="43" y2="84" stroke="#34d399" stroke-width="1.5"/>
+              <!-- Kepala -->
+              <circle cx="29" cy="24" r="15" fill="#fed7aa"/>
+              <!-- Peci Hitam -->
+              <path d="M15 19 Q29 7 43 19 Z" fill="#0f172a"/>
+              <!-- Mata & Senyum -->
+              <circle cx="24" cy="23" r="2" fill="#1e293b"/>
+              <circle cx="34" cy="23" r="2" fill="#1e293b"/>
+              <path d="M24 30 Q29 34 34 30" stroke="#9a3412" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Tangan Bergandengan Erat -->
+            <path d="M182 238 Q197 244 212 238" stroke="#fed7aa" stroke-width="7" stroke-linecap="round" fill="none"/>
+          </svg>
+        `;
+      }
+
+      const sceneColors = {
+        sunrise_walk: { bg: '#eff6ff', accent: '#059669', icon: '🌅🕌', label: 'Suasana Fajar Menuju Masjid Kampung' },
+        village_path: { bg: '#ecfdf5', accent: '#0284c7', icon: '🌿👛', label: 'Jembatan Kecil & Ujian Kejujuran' },
+        sharing_lantern: { bg: '#fffbeb', accent: '#d97706', icon: '🌳🥖', label: 'Berbagi Bekal di Simpang Desa' },
+        mosque_sunset: { bg: '#f0f9ff', accent: '#1e3a8a', icon: '🌇🤲', label: 'Cahaya Senja & Makna Tawakal' }
+      };
+      const sc = sceneColors[sceneType] || sceneColors.sunrise_walk;
+      return `
+        <div class="rounded-2xl p-5 border-2 border-gold-400/50 text-center shadow-inner" style="background:${sc.bg}">
+          <div class="text-5xl mb-2">${sc.icon}</div>
+          <p class="text-xs font-extrabold uppercase tracking-wider" style="color:${sc.accent}">${sc.label}</p>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       RENDER HALAMAN BUKU
+       ========================================================================= */
+    function renderBookPage() {
+      stopNarration();
+      const viewport = document.getElementById('bookViewport');
+      const pageData = BOOK_PAGES[currentPage];
+      const total = BOOK_PAGES.length;
+
+      // Update indikator bawah & progress bar
+      document.getElementById('btnPrev').disabled = currentPage === 0;
+      document.getElementById('btnNext').disabled = currentPage === total - 1;
+      document.getElementById('readProgress').style.width = Math.round(((currentPage + 1) / total) * 100) + '%';
+      document.getElementById('pageIndicator').textContent =
+        currentPage === 0 ? 'Sampul Buku' : `Halaman ${currentPage} dari ${total - 1}`;
+
+      if (pageData.type === 'cover') {
+        viewport.innerHTML = `
+          <div class="page-enter max-w-lg w-full bg-gradient-to-b from-navy-900 via-navy-800 to-navy-950 rounded-[2rem] p-6 sm:p-8 text-center text-white gold-frame relative overflow-hidden">
+            <!-- Ornamen Sudut Emas -->
+            <div class="border-2 border-gold-400/60 rounded-3xl p-5 sm:p-6 space-y-5">
+              <div class="inline-block px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[11px] font-bold tracking-widest uppercase">
+                BUKU CERITA DIGITAL INSPIRATIF
+              </div>
+
+              <!-- Tipografi Judul Besar -->
+              <div class="space-y-2">
+                <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-gold-300 via-gold-400 to-amber-500 tracking-wide leading-tight drop-shadow">
+                  ${pageData.title}
+                </h1>
+                <p class="font-serif italic text-sky-100 text-sm sm:text-base">
+                  ${pageData.subtitle}
+                </p>
+              </div>
+
+              <!-- Ilustrasi Sampul Utama -->
+              <div class="py-1">
+                ${getStorySceneSVG('cover')}
+              </div>
+
+              <!-- Tombol Mulai Membaca -->
+              <div class="pt-1">
+                <button onclick="nextPage()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-sm sm:text-base shadow-xl border border-gold-300/60 transform hover:-translate-y-0.5 transition">
+                  📖 MULAI MEMBACA CERITA
+                </button>
+              </div>
+
+              <!-- Identitas Penulis & Sekolah -->
+              <div class="pt-3 border-t border-gold-400/30">
+                <p class="text-xs sm:text-sm font-bold text-gold-300 tracking-wide">
+                  ${pageData.author} <span class="text-white/50 mx-1">|</span> <span class="text-sky-200">${pageData.school}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (pageData.type === 'toc') {
+        viewport.innerHTML = `
+          <div class="page-enter max-w-3xl w-full page-paper rounded-[2rem] p-6 sm:p-10 shadow-2xl border-4 border-gold-500/70 space-y-6">
+            <div class="border-b-2 border-navy-900/15 pb-4 text-center">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-700">Pengantar & Daftar Bab</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-1">${pageData.title}</h2>
+            </div>
+
+            <p class="font-serif text-slate-700 text-sm sm:text-base leading-relaxed bg-amber-50/90 p-5 rounded-2xl border border-amber-200 italic">
+              "${pageData.intro}"
+            </p>
+
+            <div class="space-y-3">
+              ${pageData.chapters.map(ch => `
+                <button onclick="goToPage(${ch.page})" class="w-full text-left p-4 rounded-2xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-500 transition flex items-center justify-between gap-4 shadow-sm group">
+                  <div>
+                    <span class="text-xs font-extrabold text-gold-600 uppercase">${ch.bab}</span>
+                    <h3 class="font-bold text-navy-900 group-hover:text-emerald-800 text-base sm:text-lg">${ch.judul}</h3>
+                    <p class="text-xs text-slate-500">Nilai Karakter: ${ch.nilai}</p>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold shrink-0">Buka ➔</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (pageData.type === 'story') {
+        viewport.innerHTML = `
+          <article class="page-enter max-w-3xl w-full page-paper rounded-[2rem] p-6 sm:p-10 shadow-2xl border-4 border-gold-500/70 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+              <div>
+                <span class="px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-extrabold">${pageData.bab}</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-2">${pageData.title}</h2>
+              </div>
+            </div>
+
+            ${getStorySceneSVG(pageData.scene)}
+
+            <div class="font-serif text-slate-800 text-base sm:text-lg leading-loose space-y-4 text-justify">
+              ${pageData.paragraphs.map(p => `<p class="first-letter:text-3xl first-letter:font-bold first-letter:text-emerald-700">${p}</p>`).join('')}
+            </div>
+
+            <div class="bg-gradient-to-r from-emerald-50 to-sky-50 p-5 rounded-2xl border-l-4 border-emerald-600">
+              <p class="text-xs font-extrabold text-emerald-800 uppercase mb-1">💎 Mutiara Hikmah</p>
+              <p class="text-sm sm:text-base font-semibold text-navy-900">${pageData.hikmah}</p>
+            </div>
+          </article>
+        `;
+      } else if (pageData.type === 'reflection') {
+        viewport.innerHTML = `
+          <div class="page-enter max-w-3xl w-full page-paper rounded-[2rem] p-6 sm:p-10 shadow-2xl border-4 border-gold-500/70 space-y-6">
+            <div class="text-center border-b border-slate-200 pb-4">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">Penutup Kisah</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy-900 mt-1">${pageData.title}</h2>
+            </div>
+
+            <blockquote class="bg-navy-900 text-gold-300 font-serif italic text-base sm:text-lg p-6 rounded-2xl text-center leading-relaxed shadow-lg border border-gold-400/50">
+              ${pageData.quote}
+            </blockquote>
+
+            <div class="space-y-3">
+              <h3 class="font-extrabold text-navy-900 text-base">Pesan Pembelajaran untuk Sahabat Pelajar:</h3>
+              <ul class="space-y-2.5">
+                ${pageData.points.map(pt => `
+                  <li class="flex items-start gap-3 bg-white p-3.5 rounded-xl border border-slate-200 text-sm sm:text-base text-slate-700">
+                    <span class="text-emerald-600 font-bold">✦</span>
+                    <span>${pt}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 text-center space-y-2">
+              <p class="text-xs text-slate-500">Disusun oleh:</p>
+              <p class="font-extrabold text-navy-900 text-base">Hasan Al As'Ari, S.Sos.I.</p>
+              <p class="text-xs font-semibold text-emerald-700">SMP Negeri Satu Atap 3 Kalianda</p>
+              <div class="pt-3">
+                <button onclick="goToPage(0)" class="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-700 text-gold-400 text-xs font-bold transition">
+                  🔄 Kembali ke Sampul Depan
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function goToPage(idx) {
+      if (idx >= 0 && idx < BOOK_PAGES.length) {
+        currentPage = idx;
+        renderBookPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextPage() { goToPage(currentPage + 1); }
+    function prevPage() { goToPage(currentPage - 1); }
+
+    /* =========================================================================
+       NARASI AUDIO BAHASA INDONESIA (Web Speech API)
+       ========================================================================= */
+    function toggleNarration() {
+      if (!('speechSynthesis' in window)) return;
+      if (isSpeaking) {
+        stopNarration();
+        return;
+      }
+      const text = BOOK_PAGES[currentPage].narration;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.rate = 0.95;
+      utter.onend = () => updateAudioButton(false);
+      utter.onerror = () => updateAudioButton(false);
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utter);
+      updateAudioButton(true);
+    }
+
+    function stopNarration() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      updateAudioButton(false);
+    }
+
+    function updateAudioButton(active) {
+      isSpeaking = active;
+      const icon = document.getElementById('audioIcon');
+      const label = document.getElementById('audioLabel');
+      if (icon && label) {
+        icon.textContent = active ? '⏹️' : '🔊';
+        label.textContent = active ? 'Hentikan Suara' : 'Bacakan Halaman';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', renderBookPage);
+  </script>
+</body>
+</html>
